@@ -4,6 +4,9 @@ import src.data_visualization as data_visualization
 import src.data_generation as input
 import numpy as np
 import matplotlib.pyplot as plt
+import tensorflow as tf
+
+from src.trainer import Trainer
 
 # Einfaches Feedforward-Modell
 feedforward_model = model.PendelFNN()
@@ -46,6 +49,21 @@ history = feedforward_model.fit(x_train, y_train, epochs=500, batch_size=10)
 
 y_pred = feedforward_model.predict(x_test)
 
+#pinn
+pinn_model = model.PendelFNN()
+theta_data = pendel_data_train.y[0].reshape(-1, 1)
+t_phys = np.linspace(0, 15, 1000).reshape(-1, 1)
+
+trainer = Trainer()
+trainer.train_pinn(x_train, theta_data, t_phys, pinn_model, epochs=1000)
+
+t_test = np.linspace(0, 20, 1000).reshape(-1, 1)
+
+t_test_tensor = tf.cast(t_test, tf.float32)
+
+y_pred_tensor = pinn_model(t_test_tensor)
+
+y_pred_pinn = y_pred_tensor.numpy()
 
 """
 data_input = input.data_generation().reshape(-1,1)
@@ -69,6 +87,8 @@ plt.scatter(x_train, pendel_data_train_rausch, color='red', label='Echte Daten (
 
 # Vorhersage-Kurve des neuronalen Netzes (Linie)
 plt.plot(x_test, y_pred, color='blue', linewidth=2, label='MLP Vorhersage')
+
+plt.plot(t_test, y_pred_pinn, color='green', linewidth=2, label='PINN Vorhersage')
 
 plt.title('Pendelbewegung: Echte Daten vs. MLP-Vorhersage')
 plt.xlabel('Zeit t [s]')
