@@ -33,9 +33,8 @@ class PendelDataGenerator:
     def _osc_acc(self, t, vec):
         """
         Bildet das überführte System der Differentialgleichungen erster Ordnung des nichtlinearen Pendels ab
-        :param t:
-        :param vec:
-        :return:
+        :param t: Zeitpunkt t
+        :param vec: Zustand
         """
         u_1, u_2 = vec
         d_u_1 =  u_2

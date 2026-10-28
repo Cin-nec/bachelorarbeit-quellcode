@@ -28,11 +28,11 @@ class DataVisualizer:
         plt.tight_layout()
         plt.show()
 
-    def plot_netz_vergleich(self, test_zeitpunkte, test_daten, knn_vorhersage, pinn_vorhersage):
+    def plot_netz_vergleich(self, test_zeitpunkte, test_daten, zeitpunkte, knn_vorhersage, pinn_vorhersage):
         plt.figure(figsize=(10, 5))
         plt.scatter(test_zeitpunkte, test_daten, color='red', label='Echte Daten', alpha=0.6) # Testdaten
-        plt.plot(test_zeitpunkte, knn_vorhersage, color='blue', linewidth=2, label='KNN Vorhersage') # Klassisches neuronales Netz
-        plt.plot(test_zeitpunkte, pinn_vorhersage, color='green', linewidth=2, label='PINN Vorhersage') # PINN
+        plt.plot(zeitpunkte, knn_vorhersage, color='blue', linewidth=2, label='KNN Vorhersage') # Klassisches neuronales Netz
+        plt.plot(zeitpunkte, pinn_vorhersage, color='green', linewidth=2, label='PINN Vorhersage') # PINN
         plt.title('Pendelbewegung: Echte Daten vs. KNN-Vorhersage vs. PINN-Vorhersage')
         plt.xlabel('Zeit t [s]')
         plt.ylabel('Auslenkung $\\vartheta(t)$ [rad]')

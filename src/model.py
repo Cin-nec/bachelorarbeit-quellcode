@@ -26,7 +26,7 @@ class PendelFNN(keras.Model):
 
     def call(self, inputs):
         """
-        Implementierung der call-Methode. Reicht Eingabe an die nächsten Schichten nach vorne weiter.
+        Implementierung der call-Methode. Reicht die Eingabe an die nächsten Schichten nach vorne weiter.
 
         :param inputs: Eingabe der vorherigen Schicht
         :return: Ausgabewert
