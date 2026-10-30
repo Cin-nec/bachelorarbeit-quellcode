@@ -102,13 +102,11 @@ for elem in rauschen:
     pinn_squared_error = root_mean_squared_error(y_test, pinn_mean_list.tolist())
     pinn_error_list.append(pinn_squared_error)
 
-    visualizer.plot_netz_grafischer_vergleich(np.linspace(0, 3, 100), y_test, knn_mean_list, knn_standard_deviation_list, pinn_mean_list, pinn_standard_deviation_list)
+    name="durchlauf" + str(elem)
 
-print("KNN")
-print(knn_squared_error)
+    visualizer.plot_netz_grafischer_vergleich(np.linspace(0, 3, 100), y_test, knn_mean_list, knn_standard_deviation_list, pinn_mean_list, pinn_standard_deviation_list, name)
 
-print("PINN")
-print(pinn_squared_error)
+visualizer.plot_rausch_vergleich(rauschen, knn_error_list, pinn_error_list)
 
 # Visuelle Darstellung der Ergebnisse
 #visualizer.plot_five_graphs(np.linspace(0, 3, 100), knn_np[0], knn_np[1], knn_np[2], knn_np[3], knn_np[4], knn_mean_list, "Fünf Durchläufe beim Feedforward-Netzwerk",)

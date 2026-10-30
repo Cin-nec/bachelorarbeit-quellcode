@@ -74,3 +74,19 @@ class DataVisualizer:
         plt.legend()
         plt.grid(True)
         plt.show()
+
+    def plot_rausch_vergleich(self, rauschen, knn_ergebnis, pinn_ergebnis):
+        plt.figure(figsize=(10, 5))
+        plt.plot(rauschen, knn_ergebnis, marker='o', linestyle='-', color='royalblue', label='KNN-RMSE')
+        plt.plot(rauschen, pinn_ergebnis, marker='o', linestyle='-', color='indianred', label='PINN-RMSE')
+        plt.title("Abweichung von KNN und PINN bei unterschiedlicher Rauschintensität")
+        plt.xlabel('Rauschintensität')
+        plt.ylabel('Root Mean Squared Error')
+        plt.legend()
+        plt.grid(True)
+
+        download = Path.home() / 'Downloads'
+        name = "rauschen"
+        pfad = download / name
+        plt.savefig(pfad, dpi=300)
+        plt.close()
