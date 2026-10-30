@@ -1,3 +1,5 @@
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 
 
@@ -34,6 +36,39 @@ class DataVisualizer:
         plt.plot(zeitpunkte, knn_vorhersage, color='blue', linewidth=2, label='KNN Vorhersage') # Klassisches neuronales Netz
         plt.plot(zeitpunkte, pinn_vorhersage, color='green', linewidth=2, label='PINN Vorhersage') # PINN
         plt.title('Pendelbewegung: Echte Daten vs. KNN-Vorhersage vs. PINN-Vorhersage')
+        plt.xlabel('Zeit t [s]')
+        plt.ylabel('Auslenkung $\\vartheta(t)$ [rad]')
+        plt.legend()
+        plt.grid(True)
+        plt.show()
+
+    def plot_netz_grafischer_vergleich(self, zeitpunkte, testdaten, knn_mean, knn_sd, pinn_mean, pinn_sd, name):
+        plt.figure(figsize=(10, 5))
+        plt.scatter(zeitpunkte, testdaten.flatten(), color='black', label='Testdaten')
+        plt.plot(zeitpunkte, knn_mean.flatten(), color='royalblue', linewidth=2, label='KNN Vorhersage')
+        plt.fill_between(zeitpunkte, (knn_mean - knn_sd).flatten(), (knn_mean + knn_sd).flatten(), color='cornflowerblue', alpha=0.2)
+        plt.plot(zeitpunkte, pinn_mean.flatten(), color='indianred', linewidth=2, label='PINN Vorhersage')
+        plt.fill_between(zeitpunkte, (pinn_mean - pinn_sd).flatten(), (pinn_mean + pinn_sd).flatten(), color='lightcoral', alpha=0.2)
+        plt.title('Pendelbewegung: Testdaten vs. KNN-Vorhersage vs. PINN-Vorhersage')
+        plt.xlabel('Zeit t [s]')
+        plt.ylabel('Auslenkung $\\vartheta(t)$ [rad]')
+        plt.legend()
+        plt.grid(True)
+
+        download = Path.home() / 'Downloads'
+        pfad = download / name
+        plt.savefig(pfad, dpi=300)
+        plt.close()
+
+    def plot_five_graphs(self, zeitpunkte, lauf_1, lauf_2, lauf_3, lauf_4, lauf_5, mean, title):
+        plt.figure(figsize=(10, 5))
+        plt.plot(zeitpunkte, lauf_1.flatten(), color='red', label='Durchlauf 1')
+        plt.plot(zeitpunkte, lauf_2.flatten(), color='blue', label='Durchlauf 2')
+        plt.plot(zeitpunkte, lauf_3.flatten(), color='green', label='Durchlauf 3')
+        plt.plot(zeitpunkte, lauf_4.flatten(), color='yellow', label='Durchlauf 4')
+        plt.plot(zeitpunkte, lauf_5.flatten(), color='violet', label='Durchlauf 5')
+        plt.plot(zeitpunkte, mean, color='black', label='Durchschnittswert')
+        plt.title(title)
         plt.xlabel('Zeit t [s]')
         plt.ylabel('Auslenkung $\\vartheta(t)$ [rad]')
         plt.legend()
