@@ -6,11 +6,19 @@ import matplotlib.pyplot as plt
 class DataVisualizer:
     def __init__(self):
         self.colors = {
-            1: 'red',
-            2: 'blue',
-            3: 'green',
-            4: 'yellow',
-            5: 'violet',
+            0: 'red',
+            1: 'blue',
+            2: 'green',
+            3: 'yellow',
+            4: 'violet',
+        }
+
+        self.colors_pinn = {
+            0: 'firebrick',
+            1: 'darkblue',
+            2: 'darkgreen',
+            3: 'gold',
+            4: 'purple'
         }
 
     def plot_pendel_data(self, data):
@@ -24,7 +32,7 @@ class DataVisualizer:
         plt.tight_layout()
         plt.show()
 
-    def plot_pendel_rauschen_data(self, data_pendel, data_rausch):
+    def plot_pendel_rauschen_data(self, data_pendel, data_rausch, name):
         plt.plot(data_pendel.t, data_pendel.y[0], color='red', label="Exakte Lösung")
         plt.scatter(data_pendel.t, data_rausch, color='blue', label="Verrauschte Sensordaten")
         plt.title(r'Datenerzeugung und künstliches Rauschen')
@@ -34,9 +42,15 @@ class DataVisualizer:
         plt.legend()
 
         plt.tight_layout()
-        plt.show()
+        download = Path.home() / 'Downloads'
+        namepath = name + "data" + ".png"
+        pfad = download / namepath
+        plt.savefig(pfad, dpi=300)
+        plt.close()
 
-    def plot_netz_vergleich(self, test_zeitpunkte, test_daten, zeitpunkte, knn_vorhersage, pinn_vorhersage):
+        #plt.show()
+
+    def plot_netz_vergleich(self, test_zeitpunkte, test_daten, zeitpunkte, knn_vorhersage, pinn_vorhersage, name):
         plt.figure(figsize=(10, 5))
         plt.scatter(test_zeitpunkte, test_daten, color='red', label='Echte Daten', alpha=0.6) # Testdaten
         plt.plot(zeitpunkte, knn_vorhersage, color='blue', linewidth=2, label='KNN Vorhersage') # Klassisches neuronales Netz
@@ -46,15 +60,22 @@ class DataVisualizer:
         plt.ylabel('Auslenkung $\\vartheta(t)$ [rad]')
         plt.legend()
         plt.grid(True)
-        plt.show()
+
+        plt.tight_layout()
+        download = Path.home() / 'Downloads'
+        pathname = name + "vergleich" + ".png"
+        pfad = download / pathname
+        plt.savefig(pfad, dpi=300)
+        plt.close()
+        #plt.show()
 
     def plot_netz_grafischer_vergleich(self, zeitpunkte, testdaten, knn_mean, knn_sd, pinn_mean, pinn_sd, name):
         plt.figure(figsize=(10, 5))
-        plt.scatter(zeitpunkte, testdaten.flatten(), color='black', label='Testdaten')
-        plt.plot(zeitpunkte, knn_mean.flatten(), color='royalblue', linewidth=2, label='KNN Vorhersage')
-        plt.fill_between(zeitpunkte, (knn_mean - knn_sd).flatten(), (knn_mean + knn_sd).flatten(), color='cornflowerblue', alpha=0.2)
-        plt.plot(zeitpunkte, pinn_mean.flatten(), color='indianred', linewidth=2, label='PINN Vorhersage')
-        plt.fill_between(zeitpunkte, (pinn_mean - pinn_sd).flatten(), (pinn_mean + pinn_sd).flatten(), color='lightcoral', alpha=0.2)
+        plt.scatter(zeitpunkte.flatten(), testdaten.flatten(), color='black', label='Testdaten')
+        plt.plot(zeitpunkte.flatten(), knn_mean.flatten(), color='royalblue', linewidth=2, label='KNN Vorhersage')
+        plt.fill_between(zeitpunkte.flatten(), (knn_mean - knn_sd).flatten(), (knn_mean + knn_sd).flatten(), color='cornflowerblue', alpha=0.2)
+        plt.plot(zeitpunkte.flatten(), pinn_mean.flatten(), color='indianred', linewidth=2, label='PINN Vorhersage')
+        plt.fill_between(zeitpunkte.flatten(), (pinn_mean - pinn_sd).flatten(), (pinn_mean + pinn_sd).flatten(), color='lightcoral', alpha=0.2)
         plt.title('Pendelbewegung: Testdaten vs. KNN-Vorhersage vs. PINN-Vorhersage')
         plt.xlabel('Zeit t [s]')
         plt.ylabel('Auslenkung $\\vartheta(t)$ [rad]')
@@ -68,18 +89,23 @@ class DataVisualizer:
 
     def plot_five_graphs(self, zeitpunkte, lauf_1, lauf_2, lauf_3, lauf_4, lauf_5, mean, title):
         plt.figure(figsize=(10, 5))
-        plt.plot(zeitpunkte, lauf_1.flatten(), color=self.colors[1], label='Durchlauf 1')
-        plt.plot(zeitpunkte, lauf_2.flatten(), color=self.colors[2], label='Durchlauf 2')
-        plt.plot(zeitpunkte, lauf_3.flatten(), color=self.colors[3], label='Durchlauf 3')
-        plt.plot(zeitpunkte, lauf_4.flatten(), color=self.colors[4], label='Durchlauf 4')
-        plt.plot(zeitpunkte, lauf_5.flatten(), color=self.colors[5], label='Durchlauf 5')
-        plt.plot(zeitpunkte, mean, color='black', label='Durchschnittswert')
+        plt.plot(zeitpunkte, lauf_1.flatten(), color=self.colors[0], label='Durchlauf 1')
+        plt.plot(zeitpunkte, lauf_2.flatten(), color=self.colors[1], label='Durchlauf 2')
+        plt.plot(zeitpunkte, lauf_3.flatten(), color=self.colors[2], label='Durchlauf 3')
+        plt.plot(zeitpunkte, lauf_4.flatten(), color=self.colors[3], label='Durchlauf 4')
+        plt.plot(zeitpunkte, lauf_5.flatten(), color=self.colors[4], label='Durchlauf 5')
+        plt.plot(zeitpunkte, mean, color='black', label='Verlauf der Mittelwerte')
         plt.title(title)
         plt.xlabel('Zeit t [s]')
         plt.ylabel('Auslenkung $\\vartheta(t)$ [rad]')
         plt.legend()
         plt.grid(True)
-        plt.show()
+
+        download = Path.home() / 'Downloads'
+        name = title + ".png"
+        pfad = download / name
+        plt.savefig(pfad, dpi=300)
+        plt.close()
 
     def plot_rausch_vergleich(self, rauschen, knn_ergebnis, pinn_ergebnis, knn_abweichung, pinn_abweichung):
         plt.figure(figsize=(10, 5))
@@ -101,7 +127,7 @@ class DataVisualizer:
         plt.figure(figsize=(10, 5))
         plt.scatter(zeitpunkte, testdaten.flatten(), color='black', label='Testdaten')
         plt.plot(zeitpunkte, knn_data.flatten(), color=self.colors[knn_index], label='KNN: Durchlauf' + str(knn_index))
-        plt.plot(zeitpunkte, pinn_data.flatten(), color=self.colors[pinn_index], label='PINN: ' + str(pinn_index))
+        plt.plot(zeitpunkte, pinn_data.flatten(), color=self.colors_pinn[pinn_index], label='PINN: ' + str(pinn_index))
         plt.title('Bester Durchlauf KNN vs. PINN bei Rauschintensität ' + rauschen)
         plt.xlabel('Zeit t [s]')
         plt.ylabel('Auslenkung $\\vartheta(t)$ [rad]')
