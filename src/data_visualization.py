@@ -89,6 +89,29 @@ class DataVisualizer:
         plt.savefig(pfad, dpi=300)
         plt.show()
 
+    def plot_netz_grafischer_vergleich_train(self, zeitpunkte, testdaten, zeitpunkte_train, traindaten, knn_mean, knn_sd, pinn_mean, pinn_sd, elem):
+        plt.figure(figsize=(10, 5))
+        plt.plot(zeitpunkte.flatten(), testdaten.flatten(), color='black', label='Testdaten')
+        plt.scatter(zeitpunkte_train.flatten(), traindaten.flatten(), color='orange', label='Trainingsdaten')
+        plt.plot(zeitpunkte.flatten(), knn_mean.flatten(), color='royalblue', linewidth=2, label='KNN Vorhersage')
+        plt.fill_between(zeitpunkte.flatten(), (knn_mean - knn_sd).flatten(), (knn_mean + knn_sd).flatten(), color='cornflowerblue', alpha=0.2)
+        plt.plot(zeitpunkte.flatten(), pinn_mean.flatten(), color='indianred', linewidth=2, label='PINN Vorhersage')
+        plt.fill_between(zeitpunkte.flatten(), (pinn_mean - pinn_sd).flatten(), (pinn_mean + pinn_sd).flatten(), color='lightcoral', alpha=0.2)
+        if(elem == 1):
+            plt.title(f'Testdaten und Trainingsdaten vs. KNN-Vorhersage vs. PINN-Vorhersage bei ' + str(elem) + ' Trainingspunkt')
+        else:
+            plt.title(f'Testdaten und Trainingsdaten vs. KNN-Vorhersage vs. PINN-Vorhersage bei ' + str(elem) + ' Trainingspunkten')
+        plt.xlabel('Zeit t [s]')
+        plt.ylabel('Auslenkung $\\vartheta(t)$ [rad]')
+        plt.legend()
+        plt.grid(True)
+
+        name = "durchlauf" + str(elem) + ".png"
+
+        download = Path.home() / 'Downloads'
+        pfad = download / name
+        plt.savefig(pfad, dpi=300)
+
     def plot_five_graphs(self, zeitpunkte, lauf_1, lauf_2, lauf_3, lauf_4, lauf_5, mean, title):
         plt.figure(figsize=(10, 5))
         plt.plot(zeitpunkte, lauf_1.flatten(), color=self.colors[0], label='Durchlauf 1')
@@ -126,6 +149,23 @@ class DataVisualizer:
         plt.savefig(pfad, dpi=300)
         plt.close()
 
+    def plot_rmse_anz_data_vergleich(self, anz_data, knn_ergebnis, pinn_ergebnis, knn_abweichung, pinn_abweichung):
+        plt.figure(figsize=(10, 5))
+        plt.errorbar(anz_data, knn_ergebnis, yerr=knn_abweichung, marker='o', linestyle='-', color='royalblue', label='KNN-RMSE', capsize=4)
+        plt.errorbar(anz_data, pinn_ergebnis, yerr=pinn_abweichung, marker='o', linestyle='-', color='indianred', label='PINN-RMSE', capsize=4)
+        plt.xscale('log')
+        plt.title("Durchschnittswerte des RMSE bei unterschiedlicher Anzahl an Trainingsdaten")
+        plt.xlabel('Anzahl an Trainingsdaten')
+        plt.ylabel('Root Mean Squared Error')
+        plt.legend()
+        plt.grid(True)
+
+        download = Path.home() / 'Downloads'
+        name = "anz_data.png"
+        pfad = download / name
+        plt.savefig(pfad, dpi=300)
+        plt.close()
+
     def plot_best_runs(self, zeitpunkte, testdaten, knn_data, pinn_data, rauschen, knn_index, pinn_index):
         plt.figure(figsize=(10, 5))
         plt.scatter(zeitpunkte, testdaten.flatten(), color='black', label='Testdaten')
@@ -141,3 +181,22 @@ class DataVisualizer:
         pfad = download / name
         plt.savefig(pfad, dpi=300)
         plt.show()
+
+    def plot_best_runs_train(self, zeitpunkte, testdaten, zeitpunkte_train, traindaten, knn_data, pinn_data, anz_data, knn_index, pinn_index):
+        plt.figure(figsize=(10, 5))
+        plt.plot(zeitpunkte, testdaten.flatten(), color='black', label='Testdaten')
+        plt.scatter(zeitpunkte_train.flatten(), traindaten.flatten(), color='orange', label='Trainingsdaten')
+        plt.plot(zeitpunkte, knn_data, color='royalblue', label='KNN: Durchlauf ' + str(knn_index + 1))
+        plt.plot(zeitpunkte, pinn_data, color='indianred', label='PINN: Durchlauf ' + str(pinn_index + 1))
+        if anz_data == 1:
+            plt.title('Bester Durchlauf KNN vs. PINN bei einer Anzahl von ' + str(anz_data) + ' Trainingspunkt')
+        else:
+            plt.title('Bester Durchlauf KNN vs. PINN bei einer Anzahl von ' + str(anz_data) + ' Trainingspunkten')
+        plt.xlabel('Zeit t [s]')
+        plt.ylabel('Auslenkung $\\vartheta(t)$ [rad]')
+        plt.legend()
+        plt.grid(True)
+        download = Path.home() / 'Downloads'
+        name = "best_runs" + str(anz_data) + ".png"
+        pfad = download / name
+        plt.savefig(pfad, dpi=300)
