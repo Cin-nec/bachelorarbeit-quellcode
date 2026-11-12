@@ -69,23 +69,25 @@ class DataVisualizer:
         plt.close()
         #plt.show()
 
-    def plot_netz_grafischer_vergleich(self, zeitpunkte, testdaten, knn_mean, knn_sd, pinn_mean, pinn_sd, name):
+    def plot_netz_grafischer_vergleich(self, zeitpunkte, testdaten, knn_mean, knn_sd, pinn_mean, pinn_sd, elem):
         plt.figure(figsize=(10, 5))
         plt.scatter(zeitpunkte.flatten(), testdaten.flatten(), color='black', label='Testdaten')
         plt.plot(zeitpunkte.flatten(), knn_mean.flatten(), color='royalblue', linewidth=2, label='KNN Vorhersage')
         plt.fill_between(zeitpunkte.flatten(), (knn_mean - knn_sd).flatten(), (knn_mean + knn_sd).flatten(), color='cornflowerblue', alpha=0.2)
         plt.plot(zeitpunkte.flatten(), pinn_mean.flatten(), color='indianred', linewidth=2, label='PINN Vorhersage')
         plt.fill_between(zeitpunkte.flatten(), (pinn_mean - pinn_sd).flatten(), (pinn_mean + pinn_sd).flatten(), color='lightcoral', alpha=0.2)
-        plt.title('Pendelbewegung: Testdaten vs. KNN-Vorhersage vs. PINN-Vorhersage')
+        plt.title(f'Testdaten vs. KNN-Vorhersage vs. PINN-Vorhersage bei Rauschintensität ' + elem)
         plt.xlabel('Zeit t [s]')
         plt.ylabel('Auslenkung $\\vartheta(t)$ [rad]')
         plt.legend()
         plt.grid(True)
 
+        name = "durchlauf" + elem + ".png"
+
         download = Path.home() / 'Downloads'
         pfad = download / name
         plt.savefig(pfad, dpi=300)
-        plt.close()
+        plt.show()
 
     def plot_five_graphs(self, zeitpunkte, lauf_1, lauf_2, lauf_3, lauf_4, lauf_5, mean, title):
         plt.figure(figsize=(10, 5))
@@ -111,6 +113,7 @@ class DataVisualizer:
         plt.figure(figsize=(10, 5))
         plt.errorbar(rauschen, knn_ergebnis, yerr=knn_abweichung, marker='o', linestyle='-', color='royalblue', label='KNN-RMSE', capsize=4)
         plt.errorbar(rauschen, pinn_ergebnis, yerr=pinn_abweichung, marker='o', linestyle='-', color='indianred', label='PINN-RMSE', capsize=4)
+        plt.xscale('log')
         plt.title("Durchschnittswerte des RMSE bei unterschiedlicher Rauschintensität")
         plt.xlabel('Rauschintensität')
         plt.ylabel('Root Mean Squared Error')
@@ -126,8 +129,8 @@ class DataVisualizer:
     def plot_best_runs(self, zeitpunkte, testdaten, knn_data, pinn_data, rauschen, knn_index, pinn_index):
         plt.figure(figsize=(10, 5))
         plt.scatter(zeitpunkte, testdaten.flatten(), color='black', label='Testdaten')
-        plt.plot(zeitpunkte, knn_data.flatten(), color=self.colors[knn_index], label='KNN: Durchlauf' + str(knn_index))
-        plt.plot(zeitpunkte, pinn_data.flatten(), color=self.colors_pinn[pinn_index], label='PINN: ' + str(pinn_index))
+        plt.plot(zeitpunkte, knn_data, color='royalblue', label='KNN: Durchlauf ' + str(knn_index + 1))
+        plt.plot(zeitpunkte, pinn_data, color='indianred', label='PINN: Durchlauf ' + str(pinn_index + 1))
         plt.title('Bester Durchlauf KNN vs. PINN bei Rauschintensität ' + rauschen)
         plt.xlabel('Zeit t [s]')
         plt.ylabel('Auslenkung $\\vartheta(t)$ [rad]')
@@ -137,4 +140,4 @@ class DataVisualizer:
         name = "best_runs" + rauschen + ".png"
         pfad = download / name
         plt.savefig(pfad, dpi=300)
-        plt.close()
+        plt.show()
