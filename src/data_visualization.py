@@ -111,6 +111,7 @@ class DataVisualizer:
         download = Path.home() / 'Downloads'
         pfad = download / name
         plt.savefig(pfad, dpi=300)
+        plt.show()
 
     def plot_five_graphs(self, zeitpunkte, lauf_1, lauf_2, lauf_3, lauf_4, lauf_5, mean, title):
         plt.figure(figsize=(10, 5))
@@ -200,3 +201,4 @@ class DataVisualizer:
         name = "best_runs" + str(anz_data) + ".png"
         pfad = download / name
         plt.savefig(pfad, dpi=300)
+        plt.show()
