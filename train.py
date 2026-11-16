@@ -25,6 +25,32 @@ pendel_data_test = generator.generate_pendel_data(t_span, vec_0, t_eval=np.linsp
 x_test = np.array(pendel_data_test.t).reshape(-1, 1)
 y_test = pendel_data_test.y[0].reshape(-1, 1)
 
+# Trainingsdurchläufe
+train_iterations = 5
+
+# Konfigurationsparameter
+t_span = [0, 3]  # Zeitspanne
+vec_0 = np.array([np.pi/2, 0])
+
+# Rausch-List
+rauschen = [0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 1, 2, 5, 10]
+
+# Error-List und Abweichungen
+knn_error_list = []
+pinn_error_list = []
+
+knn_error_standard_deviation_list = []
+pinn_error_standard_deviation_list = []
+
+# Error-List für die besten Durchläufe
+best_knn_error_list = []
+best_pinn_error_list = []
+
+# Funktion um den Root Mean Squared Error zu berechnen
+def root_mean_squared_error(data_list, prediction_list):
+    return np.sqrt(np.mean(np.square((data_list - prediction_list))))
+
+"""
 text_line_knn = "2.2744424 2.273251 2.272278 2.2715356 2.2710524 2.2708912 2.2711756 2.2721531 2.2743704 2.2791686 2.2904673 2.3230684 2.459615 3.6283078 12.190843 6.1524143 1.4476533 1.0170534 0.96299785 0.9803279 1.0427241 1.1925771 1.6138928 3.121984 8.199785 13.087723 3.2747006 -0.512446 -0.43973142 1.0294685 6.145085 -12.159291 -12.278263 -12.280008 -12.275484 -12.076124 6.3867397 3.074738 -3.4247098 -1.6295071 4.8481703 5.0576525 3.989696 -0.89560515 -6.110013 -6.672164 -6.7402134 -6.7045794 -6.556326 -6.1645684 -5.2684355 -3.8201127 -2.4946382 -1.702739 -1.303757 -1.110219 -1.0136242 -0.9599293 -0.9222782 -0.88600224 -0.8411984 -0.77905947 -0.690252 -0.56505567 -0.39576632 -0.18155056 0.066502035 0.32538193 0.5680317 0.773626 0.93270785 1.0462892 1.1219735 1.1698933 1.2004731 1.2253139 1.2631156 1.3580348 1.6422827 2.6002917 5.2641273 8.227451 16.590242 14.863928 12.615004 9.520087 -1.0542412 -2.7902403 -2.9177036 -2.937393 -2.9453888 -2.9531953 -2.9658167 -2.9924502 -3.060796 -3.2705822 -4.007648 -6.526768 -12.207731 -17.992592"
 knn_array = [float(x) for x in text_line_knn.split()]
 
@@ -46,46 +72,6 @@ pinn_standard_deviation = "0.057425354 0.058451466 0.060386185 0.06318935 0.0667
 pinn_standard_deviation_list = np.array([float(x) for x in pinn_standard_deviation.split()])
 
 visualizer.plot_netz_grafischer_vergleich(np.linspace(0, 3, 100), y_test, knn_mean_list, knn_standard_deviation_list, pinn_mean_list, pinn_standard_deviation_list, "10")
-
-"""
-# Trainingsdurchläufe
-train_iterations = 5
-
-# Listen mit Trainingsergebnissen
-knn_prediction_list = []
-pinn_prediction_list = []
-
-# Datengenerierung
-generator = data_generation.PendelDataGenerator()
-
-# Konfigurationsparameter
-t_span = [0, 3]  # Zeitspanne
-vec_0 = np.array([np.pi/2, 0])
-
-# Solver ausführen für Testdaten
-pendel_data_test = generator.generate_pendel_data(t_span, vec_0, t_eval=np.linspace(0, 3, 100))
-
-# Testdaten
-x_test = np.array(pendel_data_test.t).reshape(-1, 1)
-y_test = pendel_data_test.y[0].reshape(-1, 1)
-
-# Rausch-List
-rauschen = [0.01, 0.02, 0.05, 0.1, 0.2, 0.3, 1, 2, 5, 10]
-
-# Error-List und Abweichungen
-knn_error_list = []
-pinn_error_list = []
-
-knn_error_standard_deviation_list = []
-pinn_error_standard_deviation_list = []
-
-# Error-List für die besten Durchläufe
-best_knn_error_list = []
-best_pinn_error_list = []
-
-# Funktion um den Root Mean Squared Error zu berechnen
-def root_mean_squared_error(data_list, prediction_list):
-    return np.sqrt(np.mean(np.square((data_list - prediction_list))))
 
 # Durchlauf Szenario 1
 #pendel_data_train = generator.generate_pendel_data(t_span, vec_0, t_eval=np.linspace(0, 3, 100))
@@ -181,9 +167,13 @@ visualizer.plot_five_graphs(x_test, knn_prediction_list[0], knn_prediction_list[
 visualizer.plot_five_graphs(x_test, pinn_prediction_list[0], pinn_prediction_list[1], pinn_prediction_list[2], pinn_prediction_list[3], pinn_prediction_list[4], pinn_mean_list, "Fünf Durchläufe beim Physics-Informed Neural Network")
 
 visualizer.plot_netz_grafischer_vergleich(x_test, y_test, knn_mean_list, knn_standard_deviation_list, pinn_mean_list, pinn_standard_deviation_list, "vergleich.png")
-
+"""
 #
 for elem in rauschen:
+    # Listen mit Trainingsergebnissen
+    knn_prediction_list = []
+    pinn_prediction_list = []
+
     # Solver ausführen für Trainingsdaten
     pendel_data_train = generator.generate_pendel_data(t_span, vec_0, t_eval=np.linspace(0, 3, 100))
 
@@ -328,5 +318,3 @@ with open("data/data_szen_two.txt", "a") as file:
 # Visuelle Darstellung der Ergebnisse
 #visualizer.plot_five_graphs(np.linspace(0, 3, 100), knn_np[0], knn_np[1], knn_np[2], knn_np[3], knn_np[4], knn_mean_list, "Fünf Durchläufe beim Feedforward-Netzwerk",)
 #visualizer.plot_five_graphs(np.linspace(0, 3, 100), pinn_np[0], pinn_np[1], pinn_np[2], pinn_np[3], pinn_np[4], pinn_mean_list, "Fünf Durchläufe beim Physics-Informed Neural Network",)
-
-"""

@@ -56,6 +56,47 @@ class Trainer:
 
             print(f"Data Loss: {data_loss.numpy():.5f} | Phys Loss: {physics_loss.numpy():.5f} | Init Loss: {initial_loss.numpy():.5f}")
 
+    def train_pinn_with_zero_data(self, t_phys, t_initial, model, epochs):
+        """Trainingsschleife, für den Sonderfall ohne Daten-Loss
+
+        :param t_phys: Kollokationspunkte
+        :param t_initial: Startzustand
+        :param model: Das neuronale Netz
+        :param epochs: Anzahl an Epochen
+        """
+
+        # Kollokationspunkte in geeignetes Datenformat bringen
+        t_phys = tf.cast(t_phys, tf.float32)
+
+        # Gewichtungen
+        physic_weight = 0.1
+        initial_weight = 900
+
+        # Epochendurchlauf
+        for epoch in range(epochs):
+            print(f"\nStart der Epoche {epoch}")
+
+            # Anpassen der Gewichtungen
+            if(epoch > 500):
+                physic_weight = 10.0
+            elif (epoch > 200):
+                physic_weight = 5.0
+            elif (epoch > 100):
+                initial_weight = 100
+
+            # Zusammensetzen der Teile der Verlustfunktionen
+            with tf.GradientTape() as tape:
+                physics_loss = self.physic_loss_function(t_phys, model)
+                initial_loss = self.initial_loss_function(t_initial, model)
+
+                total_loss = physic_weight * physics_loss + initial_weight * initial_loss
+
+            # Berechnung des Gesamtgradienten und Aufruf des Optimierers
+            gradients = tape.gradient(total_loss, model.trainable_variables)
+            self.optimizer.apply_gradients(zip(gradients, model.trainable_variables))
+
+            print(f"Phys Loss: {physics_loss.numpy():.5f} | Init Loss: {initial_loss.numpy():.5f}")
+
 
     def physic_loss_function(self, t, model):
         """

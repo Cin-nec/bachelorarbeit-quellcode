@@ -27,6 +27,43 @@ pendel_data_test = generator.generate_pendel_data(t_span, vec_0, t_eval=np.linsp
 # Testdaten
 x_test = np.array(pendel_data_test.t).reshape(-1, 1)
 y_test = pendel_data_test.y[0].reshape(-1, 1)
+"""
+# Anzahl Datenpunkte = 0
+train_iterations = 5
+
+best_pinn_run = 0
+best_pinn_title = ""
+lowest_pinn_rmse = float("inf")
+
+# Funktion um den Root Mean Squared Error zu berechnen
+def root_mean_squared_error(data_list, prediction_list):
+    return np.sqrt(np.mean(np.square((data_list - prediction_list))))
+
+rmse_pinn_list = []
+
+for i in range(train_iterations):
+    # PINN - Konfiguration
+    pinn_model = model.PendelFNN()
+
+    t_phys = np.linspace(0, 3, 1000).reshape(-1, 1)
+    t_initial = [np.pi / 2, 0]
+
+    # Training des PINN
+    trainer = Trainer()
+    trainer.train_pinn_with_zero_data(t_phys, t_initial, pinn_model, epochs=1000)
+
+    t_test_tensor = tf.cast(x_test, tf.float32)
+    y_pred_tensor = pinn_model(t_test_tensor)
+    y_pred_pinn = y_pred_tensor.numpy()
+
+    rmse_pinn = root_mean_squared_error(y_test, y_pred_pinn)
+
+    if (rmse_pinn < lowest_pinn_rmse):
+        lowest_pinn_rmse = rmse_pinn
+        best_pinn_run = y_pred_pinn
+        best_pinn_title = i
+
+visualizer.plot_best_pinn_runs_with_zero_data(x_test, y_test, best_pinn_run, best_pinn_title)
 
 # Generierung von Plots
 
@@ -56,14 +93,9 @@ pinn_standard_deviation = "0.049147747 0.04899033 0.048548553 0.047881417 0.0470
 pinn_standard_deviation_list = np.array([float(x) for x in pinn_standard_deviation.split()])
 
 visualizer.plot_netz_grafischer_vergleich_train(np.linspace(0, 3, 100), y_test, x_train, y_train, knn_mean_list, knn_standard_deviation_list, pinn_mean_list, pinn_standard_deviation_list, 1)
-
 """
 # Trainingsdurchläufe
 train_iterations = 5
-
-# Listen mit Trainingsergebnissen
-knn_prediction_list = []
-pinn_prediction_list = []
 
 # Error-List und Abweichungen
 knn_error_list = []
@@ -81,6 +113,9 @@ def root_mean_squared_error(data_list, prediction_list):
     return np.sqrt(np.mean(np.square((data_list - prediction_list))))
 
 for elem in anz_data:
+    # Listen mit Trainingsergebnissen
+    knn_prediction_list = []
+    pinn_prediction_list = []
     pendel_data_train = generator.generate_pendel_data(t_span, vec_0, t_eval=np.linspace(0, 3, elem))
 
     # Speichert Root Mean Squared Error Werte der einzelnen Durchläufe
@@ -221,4 +256,3 @@ with open("data/data_szen_three.txt", "a") as file:
     file.write("pinn-rmse: " + "\n")
     file.write(" ".join(map(str, pinn_error_list)) + "\n")
     file.write(" ".join(map(str, pinn_error_standard_deviation_list)) + "\n")
-"""
