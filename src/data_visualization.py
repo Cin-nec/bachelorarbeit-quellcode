@@ -87,7 +87,7 @@ class DataVisualizer:
         download = Path.home() / 'Downloads'
         pfad = download / name
         plt.savefig(pfad, dpi=300)
-        #plt.show()
+        plt.show()
 
     def plot_netz_grafischer_vergleich_train(self, zeitpunkte, testdaten, zeitpunkte_train, traindaten, knn_mean, knn_sd, pinn_mean, pinn_sd, elem):
         plt.figure(figsize=(10, 5))
@@ -111,7 +111,7 @@ class DataVisualizer:
         download = Path.home() / 'Downloads'
         pfad = download / name
         plt.savefig(pfad, dpi=300)
-        #plt.show()
+        plt.show()
 
     def plot_five_graphs(self, zeitpunkte, lauf_1, lauf_2, lauf_3, lauf_4, lauf_5, mean, title):
         plt.figure(figsize=(10, 5))
@@ -131,7 +131,7 @@ class DataVisualizer:
         name = title + ".png"
         pfad = download / name
         plt.savefig(pfad, dpi=300)
-        plt.close()
+        plt.show()
 
     def plot_rausch_vergleich(self, rauschen, knn_ergebnis, pinn_ergebnis, knn_abweichung, pinn_abweichung):
         plt.figure(figsize=(10, 5))
@@ -181,7 +181,7 @@ class DataVisualizer:
         name = "best_runs" + rauschen + ".png"
         pfad = download / name
         plt.savefig(pfad, dpi=300)
-        #plt.show()
+        plt.show()
 
     def plot_best_runs_train(self, zeitpunkte, testdaten, zeitpunkte_train, traindaten, knn_data, pinn_data, anz_data, knn_index, pinn_index):
         plt.figure(figsize=(10, 5))
@@ -201,7 +201,7 @@ class DataVisualizer:
         name = "best_runs" + str(anz_data) + ".png"
         pfad = download / name
         plt.savefig(pfad, dpi=300)
-        #plt.show()
+        plt.show()
 
     def plot_pinn_with_zero_data(self, zeitpunkte, testdaten, pinn_vorhersage, pinn_sd):
         plt.figure(figsize=(10, 5))

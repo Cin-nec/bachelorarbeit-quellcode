@@ -69,18 +69,18 @@ class Trainer:
         t_phys = tf.cast(t_phys, tf.float32)
 
         # Gewichtungen
-        physic_weight = 0.1
+        physic_weight = 0.0
         initial_weight = 900
 
         # Epochendurchlauf
         for epoch in range(epochs):
-            print(f"\nStart der Epoche {epoch}")
+            #print(f"\nStart der Epoche {epoch}")
 
             # Anpassen der Gewichtungen
-            if(epoch > 500):
-                physic_weight = 10.0
-            elif (epoch > 200):
+            if (epoch > 500):
                 physic_weight = 5.0
+            elif (epoch > 200):
+                physic_weight = 0.1
             elif (epoch > 100):
                 initial_weight = 100
 
@@ -95,7 +95,7 @@ class Trainer:
             gradients = tape.gradient(total_loss, model.trainable_variables)
             self.optimizer.apply_gradients(zip(gradients, model.trainable_variables))
 
-            print(f"Phys Loss: {physics_loss.numpy():.5f} | Init Loss: {initial_loss.numpy():.5f}")
+            #print(f"Phys Loss: {physics_loss.numpy():.5f} | Init Loss: {initial_loss.numpy():.5f}")
 
 
     def physic_loss_function(self, t, model):
