@@ -87,7 +87,7 @@ class DataVisualizer:
         download = Path.home() / 'Downloads'
         pfad = download / name
         plt.savefig(pfad, dpi=300)
-        plt.show()
+        #plt.show()
 
     def plot_netz_grafischer_vergleich_train(self, zeitpunkte, testdaten, zeitpunkte_train, traindaten, knn_mean, knn_sd, pinn_mean, pinn_sd, elem):
         plt.figure(figsize=(10, 5))
@@ -131,7 +131,7 @@ class DataVisualizer:
         name = title + ".png"
         pfad = download / name
         plt.savefig(pfad, dpi=300)
-        plt.show()
+        #plt.show()
 
     def plot_rausch_vergleich(self, rauschen, knn_ergebnis, pinn_ergebnis, knn_abweichung, pinn_abweichung):
         plt.figure(figsize=(10, 5))

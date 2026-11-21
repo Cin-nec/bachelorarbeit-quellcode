@@ -1,0 +1,92 @@
+from src import data_visualization, data_generation, model
+import numpy as np
+import tensorflow as tf
+
+from src.szenarios.Datenklassen.mittelwert_ergebnis import MittelwertErgebnis
+from src.trainer import Trainer
+
+class SzenarioCreator:
+    def __init__(self, t_span, vec_0, epochs):
+        # Datenvisualisierung
+        self.visualizer = visualizer = data_visualization.DataVisualizer()
+
+        # Datengenerierung
+        self.generator = data_generation.PendelDataGenerator()
+
+        # Hyperparameter - Zeitspanne & Startzustand
+        self.t_span = t_span
+        self.vec_0 = vec_0
+
+        # Testdaten generieren
+        pendel_data_test = self.generator.generate_pendel_data(t_span, vec_0, t_eval=np.linspace(0, 3, 100))
+        self.x_test = np.array(pendel_data_test.t).reshape(-1, 1)
+        self.y_test = pendel_data_test.y[0].reshape(-1, 1)
+
+        self.train_iterations = 5
+
+        self.epochs = epochs
+
+    def root_mean_squared_error(self, data_list, prediction_list):
+        """
+        Funktion um den Root Mean Squared Error zu berechnen
+        :param data_list: Ausgangswerte
+        :param prediction_list: Vorhergesagte Werte
+        :return:
+        """
+        return np.sqrt(np.mean(np.square((data_list - prediction_list))))
+
+    def train_feedforward(self, x_train, y_train):
+        """
+        Trainiert das Feedforward-Netzwerk
+        :param x_train: Zeitkoordinate der Trainingspunkte
+        :param y_train: Auslenkung der Trainingspunkte
+        :return:
+        """
+        # Feedforward-Modell
+        feedforward_model = model.PendelFNN()
+
+        # Hyperparameter
+        batch_size = len(x_train)
+
+        # Training des Feedforward-Modells:
+        feedforward_model.compile(optimizer='adam', loss='mean_squared_error', metrics=['mean_absolute_error'])
+        history = feedforward_model.fit(x_train, y_train, batch_size, self.epochs)
+        return feedforward_model.predict(self.x_test)
+
+    def train_pinn(self, x_train, y_train):
+        """
+        Trainiert das Physics-Informed Neural Network
+        :param x_train: Zeitkoordinate der Trainingspunkte
+        :param y_train: Auslenkung der Trainingspunkte
+        :return:
+        """
+        # PINN - Konfiguration
+        pinn_model = model.PendelFNN()
+
+        theta_data = y_train
+        t_phys = np.linspace(0, 3, 1000).reshape(-1, 1)
+        t_initial = self.vec_0
+
+        # Training des PINN
+        trainer = Trainer()
+        trainer.train_pinn(x_train, theta_data, t_phys, t_initial, pinn_model, epochs=self.epochs)
+
+        t_test_tensor = tf.cast(self.x_test, tf.float32)
+        y_pred_tensor = pinn_model(t_test_tensor)
+        return y_pred_tensor.numpy()
+
+    def solve_mean_over_five_runs(self, prediction_list, rmse_list):
+        """
+        Berechnet die Mittelwerte und Standardabweichungen über die Vorhersagen und RMSE-Werte der fünf Durchläufe
+        :param prediction_list: Vorhersagen der fünf Durchläufe
+        :param rmse_list: Liste an RMSE-Werten
+        :return: Gibt die Ergebnisse als Liste in der Form [Mean, Standard_Deviation, RMSE-Mean, RMSE-Standard_Deviation] zurück
+        """
+        np_list = np.array(prediction_list)
+        mean_list = np.mean(np.array(np_list), axis=0)
+        standard_deviation_list = np.std(np.array(np_list), axis=0)
+        squared_error = np.mean(rmse_list)
+        squared_error_standard_deviation = np.std(np.array(rmse_list))
+
+        return MittelwertErgebnis(mean_list, standard_deviation_list, squared_error, squared_error_standard_deviation)
+
