@@ -32,7 +32,7 @@ class Trainer:
 
         # Durchlauf der Epochen
         for epoch in range(epochs):
-            print(f"\nStart der Epoche {epoch}")
+            #print(f"\nStart der Epoche {epoch}")
 
             # Anpassen der Gewichtungen
             if(epoch > 500):
@@ -54,7 +54,7 @@ class Trainer:
             gradients = tape.gradient(total_loss, model.trainable_variables)
             self.optimizer.apply_gradients(zip(gradients, model.trainable_variables))
 
-            print(f"Data Loss: {data_loss.numpy():.5f} | Phys Loss: {physics_loss.numpy():.5f} | Init Loss: {initial_loss.numpy():.5f}")
+            #print(f"Data Loss: {data_loss.numpy():.5f} | Phys Loss: {physics_loss.numpy():.5f} | Init Loss: {initial_loss.numpy():.5f}")
 
     def train_pinn_with_zero_data(self, t_phys, t_initial, model, epochs):
         """Trainingsschleife, für den Sonderfall ohne Daten-Loss

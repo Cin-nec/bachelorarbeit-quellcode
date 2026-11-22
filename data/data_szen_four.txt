@@ -1,0 +1,23 @@
+
+Kürzester KNN Durchlauf: 4
+Time: 33.142930699978024
+
+KNN Zeiten - Mittelwert: 33.485653959983026
+KNN Zeiten - Standardabweichung: 0.29346669841683004
+
+KNN-Dif-Short-Long: 0.8631951999850571
+
+KNN-Alle-Zeiten: 
+34.00612589996308 33.3916774999816 33.56608460005373 33.142930699978024 33.32145109993871
+----------------------------------------
+Kürzester PINN Durchlauf: 3
+Time: 65.91773710004054
+
+PINN Zeiten - Mittelwert: 66.52775152001996
+PINN Zeiten - Standardabweichung: 0.5310142120237237
+
+PINN-Dif-Short-Long: 1.546623699949123
+
+PINN-Alle-Zeiten: 
+66.42922340007499 66.6635290000122 65.91773710004054 67.46436079998966 66.16390729998238
+----------------------------------------

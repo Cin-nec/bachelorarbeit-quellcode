@@ -26,7 +26,7 @@ class BasisfallSzenario(SzenarioCreator):
         knn_prediction_list = []
         pinn_prediction_list = []
 
-        #
+        # Trainingsschleife
         for i in range(self.train_iterations):
 
             # Trainingsdaten für das Feedforward-Modell

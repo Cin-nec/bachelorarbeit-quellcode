@@ -1,14 +1,16 @@
 import numpy as np
 
 from src.szenarios.basisfall_szenario import BasisfallSzenario
+from src.szenarios.trainingsaufwand_szenario import TrainingsaufwandsmessungSzenario
 
 # Konfigurationsparameter
 t_span = [0, 3]  # Zeitspanne
 vec_0 = np.array([np.pi/2, 0])
 epochs = 1000
 
-szenario1 = BasisfallSzenario(t_span, vec_0, epochs)
-szenario1.solve_basisfall()
+szenario4 = TrainingsaufwandsmessungSzenario(t_span, vec_0, epochs)
+szenario4.solve_trainingstime_feedforward()
+szenario4.solve_trainingstime_pinn()
 
 
 # Nachgenerieren Szenario 2
