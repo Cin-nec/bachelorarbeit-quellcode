@@ -87,7 +87,7 @@ class DataVisualizer:
         download = Path.home() / 'Downloads'
         pfad = download / name
         plt.savefig(pfad, dpi=300)
-        #plt.show()
+        plt.show()
 
     def plot_netz_grafischer_vergleich_train(self, zeitpunkte, testdaten, zeitpunkte_train, traindaten, knn_mean, knn_sd, pinn_mean, pinn_sd, elem):
         plt.figure(figsize=(10, 5))
@@ -215,6 +215,24 @@ class DataVisualizer:
         plt.grid(True)
 
         name = "durchlauf0.png"
+
+        download = Path.home() / 'Downloads'
+        pfad = download / name
+        plt.savefig(pfad, dpi=300)
+        plt.show()
+
+    def plot_pinn_energy_with_zero_data(self, zeitpunkte, testdaten, pinn_vorhersage, pinn_sd):
+        plt.figure(figsize=(10, 5))
+        plt.plot(zeitpunkte.flatten(), testdaten.flatten(), color='black', label='Gesamtenergie der Testdaten')
+        plt.plot(zeitpunkte.flatten(), pinn_vorhersage.flatten(), color='indianred', linewidth=2, label='Gesamtenergie im PINN')
+        plt.fill_between(zeitpunkte.flatten(), (pinn_vorhersage - pinn_sd).flatten(), (pinn_vorhersage + pinn_sd).flatten(), color='lightcoral', alpha=0.2)
+        plt.title(f'Gesamtenergie bei 0 Trainingspunkten: Testdaten vs. PINN')
+        plt.xlabel('Zeit t [s]')
+        plt.ylabel(r'Gesamtenergie $E_{\mathrm{gesamt}}(t)$ [Joule]')
+        plt.legend()
+        plt.grid(True)
+
+        name = "durchlauf0_energy.png"
 
         download = Path.home() / 'Downloads'
         pfad = download / name

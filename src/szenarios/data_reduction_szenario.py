@@ -31,8 +31,15 @@ class DataReductionSzenario(SzenarioCreator):
         trainer.train_pinn_with_zero_data(t_phys, t_initial, pinn_model, epochs=self.epochs)
 
         t_test_tensor = tf.cast(self.x_test, tf.float32)
-        y_pred_tensor = pinn_model(t_test_tensor)
-        return y_pred_tensor.numpy()
+
+        with tf.GradientTape() as tape:
+            tape.watch(t_test_tensor)
+            y_pred_tensor = pinn_model(t_test_tensor)
+
+        dy_dt_tensor = tape.gradient(y_pred_tensor, t_test_tensor)
+        y_pred_np = y_pred_tensor.numpy()
+        dy_dt_np = dy_dt_tensor.numpy()
+        return y_pred_np, dy_dt_np
 
     def solve_data_reduction(self):
         """
@@ -168,7 +175,7 @@ class DataReductionSzenario(SzenarioCreator):
     def solve_with_zero_data(self):
         """
         Szenario 3 - Datenknappheit - Sonderfall
-        Löst den Sonderfall von 0 Trainingspunkten
+        Löst den Sonderfall von 0 Trainingspunkten inklusive der Energiebetrachtung
         """
         best_pinn_run = 0
         best_pinn_title = ""
@@ -178,10 +185,15 @@ class DataReductionSzenario(SzenarioCreator):
 
         pinn_prediction_list = []
 
+        pinn_energy_list = []
+
         for i in range(self.train_iterations):
             # PINN - Vorhersage
-            y_pred_pinn = self.train_pinn_with_zero_data()
+            y_pred_pinn, dy_dt_pred_pinn = self.train_pinn_with_zero_data()
             pinn_prediction_list.append(y_pred_pinn)
+
+            pinn_total_energy = self.calculate_total_energy(y_pred_pinn.reshape(-1, 1), dy_dt_pred_pinn.reshape(-1, 1))
+            pinn_energy_list.append(pinn_total_energy)
 
             rmse_pinn = self.root_mean_squared_error(self.y_test, y_pred_pinn)
             rmse_pinn_list.append(rmse_pinn)
@@ -200,6 +212,13 @@ class DataReductionSzenario(SzenarioCreator):
 
         self.visualizer.plot_pinn_with_zero_data(self.x_test, self.y_test, pinn_mean_list, pinn_standard_deviation_list)
 
+        # Energiebetrachtung
+        pinn_energy_np = np.array(pinn_energy_list)
+        pinn_energy_mean_list = np.mean(np.array(pinn_energy_np), axis=0)
+        pinn_energy_standard_deviation_list = np.std(np.array(pinn_energy_np))
+
+        self.visualizer.plot_pinn_energy_with_zero_data(self.x_test, self.dy_test, pinn_energy_mean_list, pinn_energy_standard_deviation_list)
+
         with open("data/data_szen_three.txt", "a") as file:
             file.write("Datenpunkte 0 \n")
 
@@ -215,3 +234,24 @@ class DataReductionSzenario(SzenarioCreator):
             file.write("pinn-rmse: " + "\n")
             file.write("PINN-Mittelwert RMSE: " + str(pinn_squared_error) + "\n")
             file.write("Abweichung " + str(pinn_squared_error_standard_deviation) + "\n")
+
+    def calculate_total_energy(self, vartheta, d_vartheta):
+        """
+        Berechnet die Gesamtenergie im Fadenpendel
+        :param vartheta: Auslenkungswinkel
+        :param d_vartheta: Änderung des Auslenkungswinkels
+        :return: Gesamtenergie des Fadenpendels
+        """
+
+        # Masse m, Fadenlänge l, Ortsfaktor g
+        m = 1
+        l = 1
+        g = 9.81
+
+        # Berechnung der Energieformen
+        energy_kin = 0.5 * m * np.square(l) * np.square(d_vartheta)
+        energy_pot = 2 * m * g * l * np.square(np.sin(vartheta / 2))
+
+        energy_total = energy_kin + energy_pot
+
+        return energy_total

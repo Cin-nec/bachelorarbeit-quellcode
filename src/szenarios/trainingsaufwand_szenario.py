@@ -8,7 +8,7 @@ import tensorflow as tf
 from src.trainer import Trainer
 
 
-class TrainingsaufwandsmessungSzenario(BasisfallSzenario):
+class TrainingsmessungSzenario(BasisfallSzenario):
     """
     Repräsentiert das Szenario 4 - Trainingsaufwand
     """
@@ -41,8 +41,8 @@ class TrainingsaufwandsmessungSzenario(BasisfallSzenario):
 
             feedforward_model.compile(optimizer='adam', loss='mean_squared_error')
 
-            start_time = time.perf_counter()
             # Training des Feedforward-Modells:
+            start_time = time.perf_counter()
             history = feedforward_model.fit(x_train, y_train, batch_size, self.epochs, verbose=0)
             end_time = time.perf_counter()
 

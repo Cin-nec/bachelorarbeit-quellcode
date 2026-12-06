@@ -19,6 +19,10 @@ class BasisfallSzenario(SzenarioCreator):
         # Trainingsdaten
         pendel_data_train = self.generator.generate_pendel_data(self.t_span, self.vec_0, t_eval=np.linspace(0, 3, 100))
 
+        # Trainingsdaten für das Feedforward-Modell
+        x_train = np.array(pendel_data_train.t).reshape(-1, 1)
+        y_train = pendel_data_train.y[0].reshape(-1, 1)
+
         # Speichert Root Mean Squared Error Werte der einzelnen Durchläufe
         rmse_knn_list = []
         rmse_pinn_list = []
@@ -28,10 +32,6 @@ class BasisfallSzenario(SzenarioCreator):
 
         # Trainingsschleife
         for i in range(self.train_iterations):
-
-            # Trainingsdaten für das Feedforward-Modell
-            x_train = np.array(pendel_data_train.t).reshape(-1, 1)
-            y_train = pendel_data_train.y[0].reshape(-1, 1)
 
             # Training des Feedforward-Modells:
             y_pred = self.train_feedforward(x_train, y_train)
@@ -83,4 +83,4 @@ class BasisfallSzenario(SzenarioCreator):
 
         self.visualizer.plot_five_graphs(self.x_test, knn_prediction_list[0], knn_prediction_list[1], knn_prediction_list[2], knn_prediction_list[3], knn_prediction_list[4], knn_values.mean, "Fünf Durchläufe beim Feedforward-Netzwerk")
         self.visualizer.plot_five_graphs(self.x_test, pinn_prediction_list[0], pinn_prediction_list[1], pinn_prediction_list[2], pinn_prediction_list[3], pinn_prediction_list[4], pinn_values.mean, "Fünf Durchläufe beim Physics-Informed Neural Network")
-        self.visualizer.plot_netz_grafischer_vergleich(self.x_test, self.y_test, knn_values.mean, knn_values.standard_deviation, pinn_values.mean, pinn_values.standard_deviation, "vergleich.png")
+        self.visualizer.plot_netz_grafischer_vergleich(x_train, y_train, knn_values.mean, knn_values.standard_deviation, pinn_values.mean, pinn_values.standard_deviation, "vergleich.png")

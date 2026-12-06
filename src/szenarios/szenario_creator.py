@@ -22,6 +22,8 @@ class SzenarioCreator:
         self.x_test = np.array(pendel_data_test.t).reshape(-1, 1)
         self.y_test = pendel_data_test.y[0].reshape(-1, 1)
 
+        self.dy_test = pendel_data_test.y[1].reshape(-1, 1)
+
         self.train_iterations = 5
 
         self.epochs = epochs
