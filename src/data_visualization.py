@@ -113,6 +113,26 @@ class DataVisualizer:
         plt.savefig(pfad, dpi=300)
         plt.show()
 
+    def plot_netz_grafischer_vergleich_energy_one(self, zeitpunkte, test_energy, knn_mean, knn_sd, pinn_mean, pinn_sd):
+        plt.figure(figsize=(10, 5))
+        plt.plot(zeitpunkte.flatten(), test_energy.flatten(), color='black', label='Testdaten')
+        plt.plot(zeitpunkte.flatten(), knn_mean.flatten(), color='royalblue', linewidth=2, label='KNN Vorhersage')
+        plt.fill_between(zeitpunkte.flatten(), (knn_mean - knn_sd).flatten(), (knn_mean + knn_sd).flatten(), color='cornflowerblue', alpha=0.2)
+        plt.plot(zeitpunkte.flatten(), pinn_mean.flatten(), color='indianred', linewidth=2, label='PINN Vorhersage')
+        plt.fill_between(zeitpunkte.flatten(), (pinn_mean - pinn_sd).flatten(), (pinn_mean + pinn_sd).flatten(), color='lightcoral', alpha=0.2)
+        plt.title(f'Gesamtenergie bei 1 Trainingspunkt: Testdaten vs. KNN vs. PINN')
+        plt.xlabel('Zeit t [s]')
+        plt.ylabel(r'Gesamtenergie $E_{\mathrm{gesamt}}(t)$ [Joule]')
+        plt.legend()
+        plt.grid(True)
+
+        name = "durchlauf1_energy.png"
+
+        download = Path.home() / 'Downloads'
+        pfad = download / name
+        plt.savefig(pfad, dpi=300)
+        plt.show()
+
     def plot_five_graphs(self, zeitpunkte, lauf_1, lauf_2, lauf_3, lauf_4, lauf_5, mean, title):
         plt.figure(figsize=(10, 5))
         plt.plot(zeitpunkte, lauf_1.flatten(), color=self.colors[0], label='Durchlauf 1')

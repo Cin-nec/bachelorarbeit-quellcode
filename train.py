@@ -3,6 +3,7 @@ import numpy as np
 from src.data_generation import PendelDataGenerator
 from src.data_visualization import DataVisualizer
 from src.szenarios.basisfall_szenario import BasisfallSzenario
+from src.szenarios.data_reduction_szenario import DataReductionSzenario
 from src.szenarios.trainingsaufwand_szenario import TrainingsmessungSzenario
 
 # Konfigurationsparameter
@@ -16,9 +17,10 @@ pendel_data_test = generator.generate_pendel_data(t_span, vec_0, t_eval=np.linsp
 x_test = np.array(pendel_data_test.t).reshape(-1, 1)
 y_test = pendel_data_test.y[0].reshape(-1, 1)
 """
-szenario1 = BasisfallSzenario(t_span, vec_0, epochs)
-szenario1.solve_basisfall()
+szenario0 = DataReductionSzenario(t_span, vec_0, epochs)
+szenario0.solve_data_reduction()
 """
+
 
 
 # Nachgenerieren Szenario 2
@@ -77,3 +79,6 @@ pinn_standard_deviation_list = np.array([float(x) for x in pinn_standard_deviati
 
 visualizer.plot_netz_grafischer_vergleich_train(np.linspace(0, 3, 100), y_test, x_train, y_train, knn_mean_list, knn_standard_deviation_list, pinn_mean_list, pinn_standard_deviation_list, 1)
 """
+
+# Nachgenerien Gesamtübersicht Szenario 3
+self.visualizer.plot_rmse_anz_data_vergleich(self.anz_data, knn_error_list, pinn_error_list, knn_error_standard_deviation_list, pinn_error_standard_deviation_list)

@@ -53,7 +53,18 @@ class SzenarioCreator:
         # Training des Feedforward-Modells:
         feedforward_model.compile(optimizer='adam', loss='mean_squared_error', metrics=['mean_absolute_error'])
         history = feedforward_model.fit(x_train, y_train, batch_size, self.epochs)
-        return feedforward_model.predict(self.x_test)
+
+        # Gesamtenergie auswerten über automatische Differenzierung
+        t_test_tensor = tf.cast(self.x_test, tf.float32)
+
+        with tf.GradientTape() as tape:
+            tape.watch(t_test_tensor)
+            y_pred_tensor = feedforward_model(t_test_tensor, training=False)
+
+        dy_dt_tensor = tape.gradient(y_pred_tensor, t_test_tensor)
+        y_pred_np = y_pred_tensor.numpy()
+        dy_dt_np = dy_dt_tensor.numpy()
+        return y_pred_np, dy_dt_np
 
     def train_pinn(self, x_train, y_train):
         """
@@ -73,9 +84,17 @@ class SzenarioCreator:
         trainer = Trainer()
         trainer.train_pinn(x_train, theta_data, t_phys, t_initial, pinn_model, epochs=self.epochs)
 
+        # Gesamtenergie auswerten über automatische Differenzierung
         t_test_tensor = tf.cast(self.x_test, tf.float32)
-        y_pred_tensor = pinn_model(t_test_tensor)
-        return y_pred_tensor.numpy()
+
+        with tf.GradientTape() as tape:
+            tape.watch(t_test_tensor)
+            y_pred_tensor = pinn_model(t_test_tensor)
+
+        dy_dt_tensor = tape.gradient(y_pred_tensor, t_test_tensor)
+        y_pred_np = y_pred_tensor.numpy()
+        dy_dt_np = dy_dt_tensor.numpy()
+        return y_pred_np, dy_dt_np
 
     def solve_mean_over_five_runs(self, prediction_list, rmse_list):
         """
