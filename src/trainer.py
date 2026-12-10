@@ -3,6 +3,9 @@ import tensorflow as tf
 import numpy as np
 
 class Trainer:
+    """
+    Enthält die Verlustfunktion des PINN.
+    """
     def __init__(self):
         self.optimizer = keras.optimizers.Adam(learning_rate=0.001)
         self.l = 1
@@ -57,7 +60,7 @@ class Trainer:
             print(f"Data Loss: {data_loss.numpy():.5f} | Phys Loss: {physics_loss.numpy():.5f} | Init Loss: {initial_loss.numpy():.5f}")
 
     def train_pinn_with_zero_data(self, t_phys, t_initial, model, epochs):
-        """Trainingsschleife, für den Sonderfall ohne Daten-Loss
+        """Trainingsschleife für den Sonderfall ohne Daten-Loss.
 
         :param t_phys: Kollokationspunkte
         :param t_initial: Startzustand
@@ -95,7 +98,7 @@ class Trainer:
             gradients = tape.gradient(total_loss, model.trainable_variables)
             self.optimizer.apply_gradients(zip(gradients, model.trainable_variables))
 
-            #print(f"Phys Loss: {physics_loss.numpy():.5f} | Init Loss: {initial_loss.numpy():.5f}")
+            print(f"Phys Loss: {physics_loss.numpy():.5f} | Init Loss: {initial_loss.numpy():.5f}")
 
 
     def physic_loss_function(self, t, model):

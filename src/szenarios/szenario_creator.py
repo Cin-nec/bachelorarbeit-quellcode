@@ -8,7 +8,7 @@ from src.trainer import Trainer
 class SzenarioCreator:
     def __init__(self, t_span, vec_0, epochs):
         # Datenvisualisierung
-        self.visualizer = visualizer = data_visualization.DataVisualizer()
+        self.visualizer = data_visualization.DataVisualizer()
 
         # Datengenerierung
         self.generator = data_generation.PendelDataGenerator()
@@ -16,6 +16,11 @@ class SzenarioCreator:
         # Hyperparameter - Zeitspanne & Startzustand
         self.t_span = t_span
         self.vec_0 = vec_0
+
+        # Hyperparameter - Pendel: Fadenlänge, Ortsfaktor, Masse
+        self.l = 1
+        self.g = 9.81
+        self.m = 1
 
         # Testdaten generieren
         pendel_data_test = self.generator.generate_pendel_data(t_span, vec_0, t_eval=np.linspace(0, 3, 100))
@@ -52,7 +57,7 @@ class SzenarioCreator:
 
         # Training des Feedforward-Modells:
         feedforward_model.compile(optimizer='adam', loss='mean_squared_error', metrics=['mean_absolute_error'])
-        history = feedforward_model.fit(x_train, y_train, batch_size, self.epochs)
+        feedforward_model.fit(x_train, y_train, batch_size, self.epochs)
 
         # Gesamtenergie auswerten über automatische Differenzierung
         t_test_tensor = tf.cast(self.x_test, tf.float32)
@@ -101,13 +106,29 @@ class SzenarioCreator:
         Berechnet die Mittelwerte und Standardabweichungen über die Vorhersagen und RMSE-Werte der fünf Durchläufe
         :param prediction_list: Vorhersagen der fünf Durchläufe
         :param rmse_list: Liste an RMSE-Werten
-        :return: Gibt die Ergebnisse als Liste in der Form [Mean, Standard_Deviation, RMSE-Mean, RMSE-Standard_Deviation] zurück
+        :return: Gibt die Ergebnisse als MittelwertErgebnis-Objekt zurück
         """
         np_list = np.array(prediction_list)
-        mean_list = np.mean(np.array(np_list), axis=0)
-        standard_deviation_list = np.std(np.array(np_list), axis=0)
+        mean_list = np.mean(np_list, axis=0)
+        standard_deviation_list = np.std(np_list, axis=0)
         squared_error = np.mean(rmse_list)
         squared_error_standard_deviation = np.std(np.array(rmse_list))
 
         return MittelwertErgebnis(mean_list, standard_deviation_list, squared_error, squared_error_standard_deviation)
+
+    def calculate_total_energy(self, vartheta, d_vartheta):
+        """
+        Berechnet die Gesamtenergie im Fadenpendel.
+        :param vartheta: Auslenkungswinkel
+        :param d_vartheta: Änderung des Auslenkungswinkels
+        :return: Gesamtenergie des Fadenpendels
+        """
+
+        # Berechnung der Energieformen
+        energy_kin = 0.5 * self.m * np.square(self.l) * np.square(d_vartheta)
+        energy_pot = 2 * self.m * self.g * self.l * np.square(np.sin(vartheta / 2))
+
+        energy_total = energy_kin + energy_pot
+
+        return energy_total
 

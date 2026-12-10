@@ -13,7 +13,7 @@ class DataReductionSzenario(SzenarioCreator):
     def __init__(self, t_span, vec_0, epochs):
         super().__init__(t_span, vec_0, epochs)
 
-        self.anz_data = [50, 20, 10, 5, 2, 1]
+        self.anz_data = [1]
 
     def train_pinn_with_zero_data(self):
         """
@@ -48,36 +48,36 @@ class DataReductionSzenario(SzenarioCreator):
         """
 
         # Error-List und Abweichungen
-        knn_error_list = []
+        fnn_error_list = []
         pinn_error_list = []
 
-        knn_error_standard_deviation_list = []
+        fnn_error_standard_deviation_list = []
         pinn_error_standard_deviation_list = []
 
         # Error-List für die besten Durchläufe
-        best_knn_error_list = []
+        best_fnn_error_list = []
         best_pinn_error_list = []
 
         # Durchläuft jede Reduktionsstufe
         for elem in self.anz_data:
             # Listen mit Trainingsergebnissen
-            knn_prediction_list = []
+            fnn_prediction_list = []
             pinn_prediction_list = []
 
-            knn_energy_list = []
+            fnn_energy_list = []
             pinn_energy_list = []
 
             # Trainingsdaten
             pendel_data_train = self.generator.generate_pendel_data(self.t_span, self.vec_0, t_eval=np.linspace(0, 3, elem))
 
             # Speichert Root Mean Squared Error Werte der einzelnen Durchläufe
-            rmse_knn_list = []
+            rmse_fnn_list = []
             rmse_pinn_list = []
 
             # Besten Durchläufe zur Betrachtung
-            best_knn_run = 0
-            best_knn_title = ""
-            lowest_knn_rmse = float("inf")
+            best_fnn_run = 0
+            best_fnn_title = ""
+            lowest_fnn_rmse = float("inf")
 
             best_pinn_run = 0
             best_pinn_title = ""
@@ -95,52 +95,52 @@ class DataReductionSzenario(SzenarioCreator):
 
                 # Energieauswertung für 1 Datenpunkt
                 if elem == 1:
-                    knn_total_energy = self.calculate_total_energy(y_pred.reshape(-1, 1), dy_pred.reshape(-1, 1))
-                    knn_energy_list.append(knn_total_energy)
+                    fnn_total_energy = self.calculate_total_energy(y_pred.reshape(-1, 1), dy_pred.reshape(-1, 1))
+                    fnn_energy_list.append(fnn_total_energy)
                     pinn_total_energy = self.calculate_total_energy(y_pred_pinn.reshape(-1, 1), dy_dt_pred_pinn.reshape(-1, 1))
                     pinn_energy_list.append(pinn_total_energy)
 
                 # Ergebnisse den Listen hinzufügen
-                knn_prediction_list.append(y_pred)
+                fnn_prediction_list.append(y_pred)
                 pinn_prediction_list.append(y_pred_pinn)
 
                 # Root Mean Squared Error Berechnen
-                rmse_knn = self.root_mean_squared_error(self.y_test, y_pred)
+                rmse_fnn = self.root_mean_squared_error(self.y_test, y_pred)
                 rmse_pinn = self.root_mean_squared_error(self.y_test, y_pred_pinn)
-                rmse_knn_list.append(rmse_knn)
+                rmse_fnn_list.append(rmse_fnn)
                 rmse_pinn_list.append(rmse_pinn)
 
-                if (rmse_knn < lowest_knn_rmse):
-                    lowest_knn_rmse = rmse_knn
-                    best_knn_run = y_pred
-                    best_knn_title = i
+                if (rmse_fnn < lowest_fnn_rmse):
+                    lowest_fnn_rmse = rmse_fnn
+                    best_fnn_run = y_pred
+                    best_fnn_title = i
 
                 if (rmse_pinn < lowest_pinn_rmse):
                     lowest_pinn_rmse = rmse_pinn
                     best_pinn_run = y_pred_pinn
                     best_pinn_title = i
 
-            # Besten-Durchläufe KNN & PINN
-            self.visualizer.plot_best_runs_train(np.linspace(0, 3, 100), self.y_test, x_train, y_train, best_knn_run, best_pinn_run, elem, best_knn_title, best_pinn_title)
-            best_knn_error_list.append(lowest_knn_rmse)
+            # Besten-Durchläufe FNN & PINN
+            self.visualizer.plot_best_runs_train(np.linspace(0, 3, 100), self.y_test, x_train, y_train, best_fnn_run, best_pinn_run, elem, best_fnn_title, best_pinn_title)
+            best_fnn_error_list.append(lowest_fnn_rmse)
             best_pinn_error_list.append(lowest_pinn_rmse)
 
             # Mittelwerte und Standardabweichungen der Werte berechnen, sowie Durchschnitts-RMSE
-            knn_values = self.solve_mean_over_five_runs(knn_prediction_list, rmse_knn_list)
-            knn_error_list.append(knn_values.rmse_mean)
-            knn_error_standard_deviation_list.append(knn_values.rmse_standard_deviation)
+            fnn_values = self.solve_mean_over_five_runs(fnn_prediction_list, rmse_fnn_list)
+            fnn_error_list.append(fnn_values.rmse_mean)
+            fnn_error_standard_deviation_list.append(fnn_values.rmse_standard_deviation)
 
             pinn_values = self.solve_mean_over_five_runs(pinn_prediction_list, rmse_pinn_list)
             pinn_error_list.append(pinn_values.rmse_mean)
             pinn_error_standard_deviation_list.append(pinn_values.rmse_standard_deviation)
 
-            self.visualizer.plot_netz_grafischer_vergleich_train(np.linspace(0, 3, 100), self.y_test, x_train, y_train, knn_values.mean, knn_values.standard_deviation, pinn_values.mean, pinn_values.standard_deviation, elem)
+            self.visualizer.plot_netz_grafischer_vergleich_train(np.linspace(0, 3, 100), self.y_test, x_train, y_train, fnn_values.mean, fnn_values.standard_deviation, pinn_values.mean, pinn_values.standard_deviation, elem)
 
             # Gesamtenergie - Verlauf
             if elem == 1:
-                knn_energy_np = np.array(knn_energy_list)
-                knn_energy_mean_list = np.mean(np.array(knn_energy_np), axis=0)
-                knn_energy_standard_deviation_list = np.std(np.array(knn_energy_np), axis=0)
+                fnn_energy_np = np.array(fnn_energy_list)
+                fnn_energy_mean_list = np.mean(np.array(fnn_energy_np), axis=0)
+                fnn_energy_standard_deviation_list = np.std(np.array(fnn_energy_np), axis=0)
 
                 pinn_energy_np = np.array(pinn_energy_list)
                 pinn_energy_mean_list = np.mean(np.array(pinn_energy_np), axis=0)
@@ -148,15 +148,15 @@ class DataReductionSzenario(SzenarioCreator):
 
                 test_energy_total = self.calculate_total_energy(self.y_test, self.dy_test)
 
-                self.visualizer.plot_netz_grafischer_vergleich_energy_one(self.x_test, test_energy_total, knn_energy_mean_list, knn_energy_standard_deviation_list, pinn_energy_mean_list, pinn_energy_standard_deviation_list)
+                self.visualizer.plot_netz_grafischer_vergleich_energy_one(self.x_test, test_energy_total, fnn_energy_mean_list, fnn_energy_standard_deviation_list, pinn_energy_mean_list, pinn_energy_standard_deviation_list)
 
             with open("data/data_szen_three.txt", "a") as file:
                 file.write("Datenpunkte " + str(elem) + "\n")
 
-                file.write("Best KNN Durchlauf: " + str(best_knn_title + 1) + "\n")
-                file.write(" ".join(map(str, best_knn_run.flatten())) + "\n")
-                file.write("KNN-Best-RMSE: " + "\n")
-                file.write(str(lowest_knn_rmse) + "\n")
+                file.write("Best FNN Durchlauf: " + str(best_fnn_title + 1) + "\n")
+                file.write(" ".join(map(str, best_fnn_run.flatten())) + "\n")
+                file.write("FNN-Best-RMSE: " + "\n")
+                file.write(str(lowest_fnn_rmse) + "\n")
 
                 file.write("Best PINN Durchlauf: " + str(best_pinn_title + 1) + "\n")
                 file.write(" ".join(map(str, best_pinn_run.flatten())) + "\n")
@@ -165,9 +165,9 @@ class DataReductionSzenario(SzenarioCreator):
 
                 file.write("\n")
 
-                file.write("KNN-Mittelwerte & Standardabweichung: " + "\n")
-                file.write(" ".join(map(str, knn_values.mean.flatten())) + "\n")
-                file.write(" ".join(map(str, knn_values.standard_deviation.flatten())) + "\n")
+                file.write("FNN-Mittelwerte & Standardabweichung: " + "\n")
+                file.write(" ".join(map(str, fnn_values.mean.flatten())) + "\n")
+                file.write(" ".join(map(str, fnn_values.standard_deviation.flatten())) + "\n")
 
                 file.write("\n")
 
@@ -175,9 +175,19 @@ class DataReductionSzenario(SzenarioCreator):
                 file.write(" ".join(map(str, pinn_values.mean.flatten())) + "\n")
                 file.write(" ".join(map(str, pinn_values.standard_deviation.flatten())) + "\n")
 
+                if (elem == 1):
+                    file.write("\n")
+                    file.write("FNN-Gesamtenergie & Standardabweichung: " + "\n")
+                    file.write(" ".join(map(str, fnn_energy_mean_list.flatten())) + "\n")
+                    file.write(" ".join(map(str, fnn_energy_standard_deviation_list.flatten())) + "\n")
+
+                    file.write("PINN-Gesamtenergie & Standardabweichung: " + "\n")
+                    file.write(" ".join(map(str, pinn_energy_mean_list.flatten())) + "\n")
+                    file.write(" ".join(map(str, pinn_energy_standard_deviation_list.flatten())) + "\n")
+
                 file.write("-" * 40 + "\n")
 
-        self.visualizer.plot_rmse_anz_data_vergleich(self.anz_data, knn_error_list, pinn_error_list, knn_error_standard_deviation_list, pinn_error_standard_deviation_list)
+        self.visualizer.plot_rmse_anz_data_vergleich(self.anz_data, fnn_error_list, pinn_error_list, fnn_error_standard_deviation_list, pinn_error_standard_deviation_list)
         with open("data/data_szen_three.txt", "a") as file:
             file.write("\n")
 
@@ -186,13 +196,13 @@ class DataReductionSzenario(SzenarioCreator):
 
             file.write("\n")
 
-            file.write("knn-rmse: " + "\n")
-            file.write(" ".join(map(str, knn_error_list)) + "\n")
-            file.write(" ".join(map(str, knn_error_standard_deviation_list)) + "\n")
+            file.write("FNN-RMSE: " + "\n")
+            file.write(" ".join(map(str, fnn_error_list)) + "\n")
+            file.write(" ".join(map(str, fnn_error_standard_deviation_list)) + "\n")
 
             file.write("\n")
 
-            file.write("pinn-rmse: " + "\n")
+            file.write("PINN-RMSE: " + "\n")
             file.write(" ".join(map(str, pinn_error_list)) + "\n")
             file.write(" ".join(map(str, pinn_error_standard_deviation_list)) + "\n")
 
@@ -257,27 +267,6 @@ class DataReductionSzenario(SzenarioCreator):
             file.write(" ".join(map(str, pinn_mean_list.flatten())) + "\n")
             file.write(" ".join(map(str, pinn_standard_deviation_list.flatten())) + "\n")
 
-            file.write("pinn-rmse: " + "\n")
+            file.write("PINN-RMSE: " + "\n")
             file.write("PINN-Mittelwert RMSE: " + str(pinn_squared_error) + "\n")
             file.write("Abweichung " + str(pinn_squared_error_standard_deviation) + "\n")
-
-    def calculate_total_energy(self, vartheta, d_vartheta):
-        """
-        Berechnet die Gesamtenergie im Fadenpendel
-        :param vartheta: Auslenkungswinkel
-        :param d_vartheta: Änderung des Auslenkungswinkels
-        :return: Gesamtenergie des Fadenpendels
-        """
-
-        # Masse m, Fadenlänge l, Ortsfaktor g
-        m = 1
-        l = 1
-        g = 9.81
-
-        # Berechnung der Energieformen
-        energy_kin = 0.5 * m * np.square(l) * np.square(d_vartheta)
-        energy_pot = 2 * m * g * l * np.square(np.sin(vartheta / 2))
-
-        energy_total = energy_kin + energy_pot
-
-        return energy_total

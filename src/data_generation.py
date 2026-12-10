@@ -1,11 +1,3 @@
-"""
-Skript zur Erzeugung von Testdaten eines nichtlinearen, ungedämpften Pendels
-Autor: Maurice Rösler
-Stand: 18.09.2026
-Version: Python 3.14
-"""
-
-# Benötigte Bibliotheken
 import numpy as np
 import scipy.integrate as itg
 
@@ -21,7 +13,7 @@ class PendelDataGenerator:
 
         Parameters:
         :param t_span: Zeitspanne über die Berechnet werden soll
-        :param vec_0: Anfangszustand d.h. Anfangsauslenkung
+        :param vec_0: Anfangszustand (Auslenkung und Winkelgeschwindigkeit)
         :param t_eval: Zeitpunkte die gespeichert werden sollen
 
         Returns:
@@ -43,7 +35,7 @@ class PendelDataGenerator:
 
     def add_gauss_rauschen(self, data, mean, standard_deviation):
         """
-        Fügt einem generierten Datensatz ein weißes gausssches Rauschen hinzu
+        Fügt einem generierten Datensatz ein weißes Gausssches Rauschen hinzu
 
         Parameters:
         :param data: Datensatz (np.array)

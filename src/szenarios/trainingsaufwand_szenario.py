@@ -1,14 +1,14 @@
 import time
 
 from src import model
-from src.szenarios.basisfall_szenario import BasisfallSzenario
 import numpy as np
 import tensorflow as tf
 
+from src.szenarios.szenario_creator import SzenarioCreator
 from src.trainer import Trainer
 
 
-class TrainingsmessungSzenario(BasisfallSzenario):
+class TrainingsmessungSzenario(SzenarioCreator):
     """
     Repräsentiert das Szenario 4 - Trainingsaufwand
     """
@@ -23,7 +23,7 @@ class TrainingsmessungSzenario(BasisfallSzenario):
         # Trainingsdaten
         pendel_data_train = self.generator.generate_pendel_data(self.t_span, self.vec_0, t_eval=np.linspace(0, 3, 100))
 
-        knn_time_list = []
+        fnn_time_list = []
         shortest_time = float("inf")
         shortest_run = 0
 
@@ -43,34 +43,34 @@ class TrainingsmessungSzenario(BasisfallSzenario):
 
             # Training des Feedforward-Modells:
             start_time = time.perf_counter()
-            history = feedforward_model.fit(x_train, y_train, batch_size, self.epochs, verbose=0)
+            feedforward_model.fit(x_train, y_train, batch_size, self.epochs, verbose=0)
             end_time = time.perf_counter()
 
             time_diff = end_time - start_time
 
             # Ergebnisse hinzufügen
-            knn_time_list.append(time_diff)
+            fnn_time_list.append(time_diff)
 
             if (time_diff < shortest_time):
                 shortest_time = time_diff
                 shortest_run = i + 1
 
-        time_mean = np.mean(np.array(knn_time_list), axis=0)
-        time_standard_dev = np.std(np.array(knn_time_list), axis=0)
+        time_mean = np.mean(np.array(fnn_time_list), axis=0)
+        time_standard_dev = np.std(np.array(fnn_time_list), axis=0)
 
-        dif_short_to_long = max(knn_time_list) - shortest_time
+        dif_short_to_long = max(fnn_time_list) - shortest_time
 
         with open("data/data_szen_four.txt", "a") as file:
-            file.write("Kürzester KNN Durchlauf: " + str(shortest_run) + "\n")
+            file.write("Kürzester FNN Durchlauf: " + str(shortest_run) + "\n")
             file.write("Time: " + str(shortest_time) + "\n")
             file.write("\n")
-            file.write("KNN Zeiten - Mittelwert: " + str(time_mean) + "\n")
-            file.write("KNN Zeiten - Standardabweichung: " + str(time_standard_dev) + "\n")
+            file.write("FNN Zeiten - Mittelwert: " + str(time_mean) + "\n")
+            file.write("FNN Zeiten - Standardabweichung: " + str(time_standard_dev) + "\n")
             file.write("\n")
-            file.write("KNN-Dif-Short-Long: " + str(dif_short_to_long) + "\n")
+            file.write("FNN-Dif-Short-Long: " + str(dif_short_to_long) + "\n")
             file.write("\n")
-            file.write("KNN-Alle-Zeiten: " + "\n")
-            file.write(" ".join(map(str, knn_time_list)) + "\n")
+            file.write("FNN-Alle-Zeiten: " + "\n")
+            file.write(" ".join(map(str, fnn_time_list)) + "\n")
             file.write("-" * 40 + "\n")
 
     def solve_trainingstime_pinn(self):
@@ -99,8 +99,6 @@ class TrainingsmessungSzenario(BasisfallSzenario):
 
             # Training des PINN
             trainer = Trainer()
-
-            t_test_tensor = tf.cast(self.x_test, tf.float32)
 
             # Training des PINN:
             start_time = time.perf_counter()
