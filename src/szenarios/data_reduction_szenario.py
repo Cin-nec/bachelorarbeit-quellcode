@@ -13,7 +13,7 @@ class DataReductionSzenario(SzenarioCreator):
     def __init__(self, t_span, vec_0, epochs):
         super().__init__(t_span, vec_0, epochs)
 
-        self.anz_data = [1]
+        self.anz_data = [50, 20, 10, 5, 2, 1]
 
     def train_pinn_with_zero_data(self):
         """
